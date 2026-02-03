@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}Post Event - ShankerDev Campus{% endblock %}
+{% block content %}
+<style>
+.event-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(13, 110, 253, 0.15);
+    border: 1px solid rgba(13, 110, 253, 0.2);
+    overflow: hidden;
+}
+
+.event-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    padding: 2rem;
+    text-align: center;
+    color: white;
+}
+
+.form-control-modern {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control-modern:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    background: white;
+}
+
+.btn-event {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+}
+
+.btn-event:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+}
+
+.event-preview {
+    background: rgba(13, 110, 253, 0.05);
+    border: 2px dashed #0d6efd;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.char-counter {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.char-counter.warning {
+    color: #ffc107;
+}
+
+.char-counter.danger {
+    color: #dc3545;
+}
+</style>
+
+<div class="container" style="margin-top: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card event-card border-0">
+                <div class="event-header">
+                    <i class="fas fa-calendar-plus mb-3" style="font-size: 3rem;"></i>
+                    <h2 class="mb-2">Post New Event</h2>
+                    <p class="mb-0 opacity-75">Create and announce campus events</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="post" id="eventForm">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-8 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-heading me-2"></i>Event Title
+                                </label>
+                                {{ form.title }}
+                                <div class="form-text text-muted mt-2">
+                                    <i class="fas fa-lightbulb me-1"></i>Make it catchy and descriptive
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-calendar me-2"></i>Event Date
+                                </label>
+                                {{ form.date }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-align-left me-2"></i>Event Description
+                            </label>
+                            {{ form.description }}
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <div class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>Provide detailed information about the event
+                                </div>
+                                <div class="char-counter" id="charCounter">0 / 500 characters</div>
+                            </div>
+                        </div>
+
+                        <div class="event-preview" id="eventPreview" style="display: none;">
+                            <h6><i class="fas fa-eye me-2"></i>Event Preview</h6>
+                            <div id="previewContent"></div>
+                        </div>
+
+                        <div class="alert alert-info border-0 rounded-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> This event will be visible to all students and teachers. 
+                            Make sure all details are accurate before posting.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-event text-white btn-lg">
+                                <i class="fas fa-calendar-plus me-2"></i>Post Event
+                            </button>
+                            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Style form fields
+    const titleField = document.getElementById('id_title');
+    const dateField = document.getElementById('id_date');
+    const descField = document.getElementById('id_description');
+    
+    titleField.classList.add('form-control', 'form-control-modern');
+    titleField.placeholder = 'Enter event title...';
+    
+    dateField.classList.add('form-control', 'form-control-modern');
+    dateField.setAttribute('min', new Date().toISOString().split('T')[0]);
+    
+    descField.classList.add('form-control', 'form-control-modern');
+    descField.placeholder = 'Describe your event in detail...';
+    descField.rows = 5;
+    
+    // Character counter
+    const charCounter = document.getElementById('charCounter');
+    const maxLength = 500;
+    
+    descField.addEventListener('input', function() {
+        const length = this.value.length;
+        charCounter.textContent = `${length} / ${maxLength} characters`;
+        
+        if (length > maxLength * 0.9) {
+            charCounter.className = 'char-counter danger';
+        } else if (length > maxLength * 0.7) {
+            charCounter.className = 'char-counter warning';
+        } else {
+            charCounter.className = 'char-counter';
+        }
+        
+        updatePreview();
+    });
+    
+    // Live preview
+    function updatePreview() {
+        const title = titleField.value;
+        const date = dateField.value;
+        const description = descField.value;
+        const preview = document.getElementById('eventPreview');
+        const previewContent = document.getElementById('previewContent');
+        
+        if (title || date || description) {
+            preview.style.display = 'block';
+            previewContent.innerHTML = `
+                <h5 class="text-primary">${title || 'Event Title'}</h5>
+                <p class="text-muted mb-2">
+                    <i class="fas fa-calendar me-1"></i>
+                    ${date ? new Date(date).toLocaleDateString() : 'Event Date'}
+                </p>
+                <p class="mb-0">${description || 'Event description will appear here...'}</p>
+            `;
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+    
+    titleField.addEventListener('input', updatePreview);
+    dateField.addEventListener('change', updatePreview);
+    
+    // Form validation
+    document.getElementById('eventForm').addEventListener('submit', function(e) {
+        if (!titleField.value.trim()) {
+            e.preventDefault();
+            titleField.focus();
+            alert('Please enter an event title');
+            return;
+        }
+        
+        if (!dateField.value) {
+            e.preventDefault();
+            dateField.focus();
+            alert('Please select an event date');
+            return;
+        }
+        
+        if (!descField.value.trim()) {
+            e.preventDefault();
+            descField.focus();
+            alert('Please enter an event description');
+            return;
+        }
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

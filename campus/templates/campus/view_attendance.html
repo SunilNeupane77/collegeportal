@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Attendance Records - ShankerDev Campus{% endblock %}
+
+{% block content %}
+<style>
+.attendance-dashboard {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.attendance-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+}
+
+.stats-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.attendance-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.attendance-card-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 1.5rem;
+}
+
+.table-modern {
+    margin: 0;
+}
+
+.table-modern th {
+    border: none;
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+    padding: 1rem;
+}
+
+.table-modern td {
+    border: none;
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.attendance-row {
+    transition: all 0.3s ease;
+}
+
+.attendance-row:hover {
+    background: rgba(13, 110, 253, 0.05);
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.filter-section {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+</style>
+
+<div class="attendance-dashboard">
+    <div class="container">
+        <!-- Header -->
+        <div class="attendance-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2"><i class="fas fa-calendar-check me-3"></i>My Attendance Records</h2>
+                    <p class="mb-0 opacity-75">Track your attendance history and statistics</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-number text-success" id="presentDays">0</div>
+                    <div class="text-muted">Present Days</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-number text-danger" id="absentDays">0</div>
+                    <div class="text-muted">Absent Days</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-number text-primary" id="totalDays">{{ attendance_records.count }}</div>
+                    <div class="text-muted">Total Days</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stat-number text-warning" id="attendancePercentage">0%</div>
+                    <div class="text-muted">Attendance Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h6><i class="fas fa-filter me-2"></i>Filter Records</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    <input type="month" class="form-control" id="monthFilter" placeholder="Select Month">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-control" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="present">Present Only</option>
+                        <option value="absent">Absent Only</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-search me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Records -->
+        <div class="attendance-card">
+            <div class="attendance-card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Attendance History</h5>
+                    <span class="badge bg-light text-primary">{{ attendance_records.count }} Records</span>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                {% if attendance_records %}
+                <table class="table table-modern">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-calendar me-2"></i>Date</th>
+                            <th><i class="fas fa-chalkboard-teacher me-2"></i>Marked By</th>
+                            <th><i class="fas fa-info-circle me-2"></i>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        {% for record in attendance_records %}
+                        <tr class="attendance-row" data-date="{{ record.date|date:'Y-m-d' }}" data-status="{% if record.present %}present{% else %}absent{% endif %}">
+                            <td>
+                                <div class="fw-bold">{{ record.date|date:"M d, Y" }}</div>
+                                <small class="text-muted">{{ record.date|date:"l" }}</small>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-light rounded-circle me-2 d-flex align-items-center justify-content-center">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </div>
+                                    {{ record.teacher.get_full_name|default:record.teacher.email }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if record.present %}
+                                <span class="status-badge bg-success text-white">
+                                    <i class="fas fa-check me-1"></i>Present
+                                </span>
+                                {% else %}
+                                <span class="status-badge bg-danger text-white">
+                                    <i class="fas fa-times me-1"></i>Absent
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="p-5 text-center">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Attendance Records</h5>
+                    <p class="text-muted">Your attendance records will appear here once teachers start marking attendance.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    calculateStats();
+});
+
+function calculateStats() {
+    const rows = document.querySelectorAll('.attendance-row');
+    calculateStatsForRows(Array.from(rows));
+}
+
+function applyFilters() {
+    const monthFilter = document.getElementById('monthFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('.attendance-row');
+    let visibleRows = [];
+    
+    rows.forEach(row => {
+        let showRow = true;
+        
+        // Month filter
+        if (monthFilter) {
+            const rowDate = new Date(row.dataset.date);
+            const filterDate = new Date(monthFilter + '-01');
+            if (rowDate.getFullYear() !== filterDate.getFullYear() || 
+                rowDate.getMonth() !== filterDate.getMonth()) {
+                showRow = false;
+            }
+        }
+        
+        // Status filter
+        if (statusFilter && row.dataset.status !== statusFilter) {
+            showRow = false;
+        }
+        
+        row.style.display = showRow ? '' : 'none';
+        if (showRow) {
+            visibleRows.push(row);
+        }
+    });
+    
+    // Recalculate stats for visible rows only
+    calculateStatsForRows(visibleRows);
+}
+
+function calculateStatsForRows(rows) {
+    let presentCount = 0;
+    let absentCount = 0;
+    
+    rows.forEach(row => {
+        if (row.dataset.status === 'present') {
+            presentCount++;
+        } else {
+            absentCount++;
+        }
+    });
+    
+    const totalCount = presentCount + absentCount;
+    const percentage = totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0;
+    
+    document.getElementById('presentDays').textContent = presentCount;
+    document.getElementById('absentDays').textContent = absentCount;
+    document.getElementById('totalDays').textContent = totalCount;
+    document.getElementById('attendancePercentage').textContent = percentage + '%';
+    
+    // Update percentage color based on value
+    const percentageElement = document.getElementById('attendancePercentage');
+    if (percentage >= 80) {
+        percentageElement.className = 'stat-number text-success';
+    } else if (percentage >= 60) {
+        percentageElement.className = 'stat-number text-warning';
+    } else {
+        percentageElement.className = 'stat-number text-danger';
+    }
+}
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

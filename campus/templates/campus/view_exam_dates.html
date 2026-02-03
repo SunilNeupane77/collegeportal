@@ -1,0 +1,364 @@
+{% extends 'base.html' %}
+{% block title %}Exam Schedule - ShankerDev Campus{% endblock %}
+
+{% block content %}
+<style>
+.exam-dashboard {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.exam-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+}
+
+.exam-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.exam-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.exam-card-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 1.5rem;
+}
+
+.exam-info {
+    background: rgba(13, 110, 253, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.exam-preview {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.exam-preview:hover {
+    border-color: #0d6efd;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.1);
+}
+
+.pdf-preview {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+    border-radius: 12px;
+}
+
+.no-exams {
+    background: white;
+    border-radius: 20px;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.exam-status {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.status-upcoming {
+    background: #198754;
+    color: white;
+}
+
+.status-ongoing {
+    background: #ffc107;
+    color: #212529;
+}
+
+.status-completed {
+    background: #6c757d;
+    color: white;
+}
+
+.quick-actions {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.action-btn {
+    background: rgba(13, 110, 253, 0.1);
+    border: 2px solid rgba(13, 110, 253, 0.2);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: #0d6efd;
+    display: block;
+}
+
+.action-btn:hover {
+    background: rgba(13, 110, 253, 0.2);
+    border-color: #0d6efd;
+    color: #0d6efd;
+    transform: translateY(-2px);
+}
+
+.countdown-timer {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    color: #212529;
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+</style>
+
+<div class="exam-dashboard">
+    <div class="container">
+        <!-- Header -->
+        <div class="exam-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2"><i class="fas fa-calendar-alt me-3"></i>Exam Schedule</h2>
+                    <p class="mb-0 opacity-75">View your examination timetable and important dates</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% if routine_images %}
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h6><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    <a href="#" class="action-btn">
+                        <i class="fas fa-download fa-2x mb-2 d-block"></i>
+                        <div class="fw-bold">Download All</div>
+                        <small>Get all exam schedules</small>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="#" class="action-btn">
+                        <i class="fas fa-calendar-plus fa-2x mb-2 d-block"></i>
+                        <div class="fw-bold">Add to Calendar</div>
+                        <small>Import exam dates</small>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="#" class="action-btn">
+                        <i class="fas fa-bell fa-2x mb-2 d-block"></i>
+                        <div class="fw-bold">Set Reminders</div>
+                        <small>Get exam notifications</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exam Routines -->
+        <div class="row">
+            {% for routine in routine_images %}
+            <div class="col-lg-6 col-md-12 mb-4">
+                <div class="card exam-card">
+                    <div class="exam-card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">{{ routine.title|default:"Exam Routine" }}</h5>
+                            <span class="badge bg-light text-primary">Semester {{ routine.semester }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <!-- Exam Status -->
+                        <div class="exam-status status-upcoming mb-3" id="status-{{ routine.id }}">
+                            <i class="fas fa-clock me-1"></i>Upcoming Exam
+                        </div>
+
+                        <!-- Exam Information -->
+                        {% if routine.start_date and routine.end_date %}
+                        <div class="exam-info">
+                            <div class="info-item">
+                                <i class="fas fa-calendar-check text-primary"></i>
+                                <span><strong>Start Date:</strong> {{ routine.start_date|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-calendar-times text-primary"></i>
+                                <span><strong>End Date:</strong> {{ routine.end_date|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-clock text-primary"></i>
+                                <span><strong>Duration:</strong> <span id="duration-{{ routine.id }}"></span></span>
+                            </div>
+                        </div>
+
+                        <!-- Countdown Timer -->
+                        <div class="countdown-timer">
+                            <div class="fw-bold">Time Until Exam</div>
+                            <div class="h5 mb-0" id="countdown-{{ routine.id }}">Calculating...</div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Description -->
+                        {% if routine.details %}
+                        <div class="mb-3">
+                            <h6><i class="fas fa-info-circle me-2"></i>Details</h6>
+                            <p class="text-muted mb-0">{{ routine.details|linebreaksbr }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- File Preview -->
+                        {% if routine.file %}
+                        <div class="exam-preview">
+                            {% if routine.file.url|lower|slice:"-4:" == ".pdf" %}
+                            <div class="pdf-preview">
+                                <i class="fas fa-file-pdf fa-3x mb-3"></i>
+                                <h6>Exam Routine PDF</h6>
+                                <p class="mb-3 opacity-75">Click to view the complete exam schedule</p>
+                                <a href="{{ routine.file.url }}" class="btn btn-light" target="_blank">
+                                    <i class="fas fa-external-link-alt me-2"></i>Open PDF
+                                </a>
+                            </div>
+                            {% else %}
+                            <img src="{{ routine.file.url }}" class="img-fluid" alt="Exam Routine">
+                            <div class="p-2 bg-light text-center">
+                                <a href="{{ routine.file.url }}" class="btn btn-sm btn-primary" target="_blank">
+                                    <i class="fas fa-expand me-1"></i>View Full Size
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Actions -->
+                        <div class="d-grid gap-2 mt-3">
+                            {% if routine.file %}
+                            <a href="{{ routine.file.url }}" download class="btn btn-outline-primary">
+                                <i class="fas fa-download me-2"></i>Download Routine
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- No Exams -->
+        <div class="no-exams">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted">No Exam Schedules Available</h4>
+            <p class="text-muted mb-4">Exam routines will be published here when available. Check back later for updates.</p>
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="bg-light rounded p-3">
+                        <h6>What you'll find here:</h6>
+                        <ul class="text-start mb-0">
+                            <li>Semester exam timetables</li>
+                            <li>Exam dates and timings</li>
+                            <li>Room assignments</li>
+                            <li>Important exam instructions</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate exam durations and countdowns
+    {% for routine in routine_images %}
+    {% if routine.start_date and routine.end_date %}
+    calculateExamInfo({{ routine.id }}, '{{ routine.start_date|date:"Y-m-d" }}', '{{ routine.end_date|date:"Y-m-d" }}');
+    {% endif %}
+    {% endfor %}
+});
+
+function calculateExamInfo(routineId, startDate, endDate) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const today = new Date();
+    
+    // Calculate duration
+    const durationMs = end - start;
+    const durationDays = Math.ceil(durationMs / (1000 * 60 * 60 * 24)) + 1;
+    document.getElementById(`duration-${routineId}`).textContent = `${durationDays} days`;
+    
+    // Update status and countdown
+    const statusElement = document.getElementById(`status-${routineId}`);
+    const countdownElement = document.getElementById(`countdown-${routineId}`);
+    
+    if (today < start) {
+        // Upcoming
+        statusElement.className = 'exam-status status-upcoming mb-3';
+        statusElement.innerHTML = '<i class="fas fa-clock me-1"></i>Upcoming Exam';
+        updateCountdown(countdownElement, start);
+    } else if (today >= start && today <= end) {
+        // Ongoing
+        statusElement.className = 'exam-status status-ongoing mb-3';
+        statusElement.innerHTML = '<i class="fas fa-play me-1"></i>Exam Ongoing';
+        countdownElement.textContent = 'Exam in progress';
+    } else {
+        // Completed
+        statusElement.className = 'exam-status status-completed mb-3';
+        statusElement.innerHTML = '<i class="fas fa-check me-1"></i>Exam Completed';
+        countdownElement.textContent = 'Exam finished';
+    }
+}
+
+function updateCountdown(element, targetDate) {
+    function update() {
+        const now = new Date();
+        const diff = targetDate - now;
+        
+        if (diff <= 0) {
+            element.textContent = 'Exam has started';
+            return;
+        }
+        
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        
+        element.textContent = `${days}d ${hours}h ${minutes}m`;
+    }
+    
+    update();
+    setInterval(update, 60000); // Update every minute
+}
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

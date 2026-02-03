@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+{% block title %}Fee Status - ShankerDev Campus{% endblock %}
+
+{% block content %}
+<style>
+.fee-dashboard {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.fee-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+}
+
+.fee-summary-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.fee-item {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    border-left: 4px solid #dc3545;
+    transition: all 0.3s ease;
+}
+
+.fee-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.fee-item.paid {
+    border-left-color: #198754;
+    opacity: 0.7;
+}
+
+.fee-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #dc3545;
+}
+
+.fee-amount.paid {
+    color: #198754;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.status-unpaid {
+    background: #dc3545;
+    color: white;
+}
+
+.status-paid {
+    background: #198754;
+    color: white;
+}
+
+.no-fees-card {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(25, 135, 84, 0.2);
+}
+
+.payment-info {
+    background: rgba(13, 110, 253, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.total-summary {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.fee-history {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+</style>
+
+<div class="fee-dashboard">
+    <div class="container">
+        <!-- Header -->
+        <div class="fee-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2"><i class="fas fa-credit-card me-3"></i>Fee Status</h2>
+                    <p class="mb-0 opacity-75">Track your fee payments and pending dues</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% if fees %}
+        <!-- Total Summary -->
+        <div class="total-summary">
+            <h4><i class="fas fa-exclamation-triangle me-2"></i>Outstanding Balance</h4>
+            <div class="h2 mb-0">Rs. <span id="totalAmount">0</span></div>
+            <small class="opacity-75">{{ fees.count }} pending payment(s)</small>
+        </div>
+
+        <!-- Payment Information -->
+        <div class="payment-info">
+            <h6><i class="fas fa-info-circle me-2"></i>Payment Information</h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Bank Account:</strong> ShankerDev Campus</p>
+                    <p class="mb-1"><strong>Account No:</strong> 1234567890</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Bank:</strong> Nepal Bank Limited</p>
+                    <p class="mb-0"><strong>Branch:</strong> Putalisadak</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fee Items -->
+        <div class="row">
+            <div class="col-12">
+                {% for fee in fees %}
+                <div class="fee-item" data-amount="{{ fee.amount }}">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <div class="fee-amount">Rs. {{ fee.amount|floatformat:0 }}</div>
+                            <small class="text-muted">{{ fee.description|default:"Fee Payment" }}</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-1">
+                                <i class="fas fa-calendar text-primary me-2"></i>
+                                <strong>Due Date</strong>
+                            </div>
+                            <div>{{ fee.due_date|date:"M d, Y" }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-1">
+                                <i class="fas fa-clock text-warning me-2"></i>
+                                <strong>Days Left</strong>
+                            </div>
+                            <div id="daysLeft-{{ fee.id }}">{{ fee.due_date|timeuntil }}</div>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <span class="status-badge status-unpaid">
+                                <i class="fas fa-exclamation-circle me-1"></i>Unpaid
+                            </span>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-outline-primary" onclick="showPaymentDetails({{ fee.id }})">
+                                    <i class="fas fa-info me-1"></i>Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Fee History -->
+        <div class="fee-history">
+            <h6><i class="fas fa-history me-2"></i>Payment Instructions</h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-primary">Online Payment</h6>
+                    <ol class="small">
+                        <li>Use your student ID as reference</li>
+                        <li>Take screenshot of payment confirmation</li>
+                        <li>Submit to accounts office</li>
+                    </ol>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-primary">Bank Payment</h6>
+                    <ol class="small">
+                        <li>Visit any Nepal Bank Limited branch</li>
+                        <li>Deposit to account: 1234567890</li>
+                        <li>Keep the deposit slip as proof</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- No Fees -->
+        <div class="no-fees-card">
+            <i class="fas fa-check-circle fa-4x mb-4"></i>
+            <h3>All Fees Paid!</h3>
+            <p class="mb-4">Congratulations! You have no pending fee dues.</p>
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="bg-white bg-opacity-25 rounded p-3">
+                        <h6>Your Account Status</h6>
+                        <div class="d-flex justify-content-between">
+                            <span>Outstanding Balance:</span>
+                            <strong>Rs. 0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Status:</span>
+                            <strong>Clear</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Payment Details Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Payment Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="paymentDetails">
+                <!-- Payment details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate total amount
+    const feeItems = document.querySelectorAll('.fee-item');
+    let totalAmount = 0;
+    
+    feeItems.forEach(item => {
+        const amount = parseFloat(item.dataset.amount);
+        totalAmount += amount;
+    });
+    
+    const totalElement = document.getElementById('totalAmount');
+    if (totalElement) {
+        totalElement.textContent = totalAmount.toLocaleString();
+    }
+});
+
+function showPaymentDetails(feeId) {
+    // This would typically fetch details via AJAX
+    const paymentDetails = document.getElementById('paymentDetails');
+    paymentDetails.innerHTML = `
+        <div class="text-center">
+            <i class="fas fa-credit-card fa-3x text-primary mb-3"></i>
+            <h6>Payment Options</h6>
+            <p>Contact the accounts office for payment processing.</p>
+            <div class="alert alert-info">
+                <strong>Office Hours:</strong> 9:00 AM - 5:00 PM<br>
+                <strong>Phone:</strong> +977-1-4123456<br>
+                <strong>Email:</strong> accounts@shankerdev.edu
+            </div>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('paymentModal'));
+    modal.show();
+}
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

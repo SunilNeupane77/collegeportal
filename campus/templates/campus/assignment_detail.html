@@ -1,0 +1,372 @@
+{% extends 'base.html' %}
+{% block title %}{{ assignment.title }} - Assignment{% endblock %}
+
+{% block content %}
+<style>
+.assignment-detail-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(13, 110, 253, 0.15);
+    border: 1px solid rgba(13, 110, 253, 0.2);
+    overflow: hidden;
+}
+
+.assignment-detail-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    padding: 2rem;
+    color: white;
+}
+
+.assignment-info {
+    background: rgba(13, 110, 253, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.submission-area {
+    background: rgba(25, 135, 84, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.file-upload-zone {
+    border: 2px dashed #0d6efd;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    background: rgba(13, 110, 253, 0.05);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.file-upload-zone:hover {
+    background: rgba(13, 110, 253, 0.1);
+    border-color: #0b5ed7;
+}
+
+.file-upload-zone.dragover {
+    background: rgba(13, 110, 253, 0.15);
+    border-color: #0b5ed7;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(25, 135, 84, 0.4);
+}
+
+.submission-success {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.attachment-card {
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-top: 1rem;
+    transition: all 0.3s ease;
+}
+
+.attachment-card:hover {
+    border-color: #0d6efd;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.1);
+}
+
+.due-status {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.due-urgent { background: #dc3545; color: white; }
+.due-soon { background: #ffc107; color: #212529; }
+.due-normal { background: #198754; color: white; }
+
+.progress-indicator {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.progress-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.progress-step.completed {
+    color: #198754;
+}
+
+.progress-step.current {
+    color: #0d6efd;
+    font-weight: 600;
+}
+</style>
+
+<div class="container" style="margin-top: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card assignment-detail-card border-0">
+                <div class="assignment-detail-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">{{ assignment.title }}</h2>
+                            <p class="mb-0 opacity-75">{{ assignment.subject.name }} - Semester {{ assignment.semester }}</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="due-status" id="dueStatus">
+                                <i class="fas fa-calendar me-1"></i>
+                                Due: {{ assignment.due_date|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Progress Indicator -->
+                    <div class="progress-indicator">
+                        <h6><i class="fas fa-tasks me-2"></i>Assignment Progress</h6>
+                        <div class="progress-step completed">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Assignment Received</span>
+                        </div>
+                        <div class="progress-step {% if not submission %}current{% else %}completed{% endif %}">
+                            <i class="fas fa-{% if submission %}check-circle{% else %}circle{% endif %}"></i>
+                            <span>Work on Assignment</span>
+                        </div>
+                        <div class="progress-step {% if submission %}completed{% endif %}">
+                            <i class="fas fa-{% if submission %}check-circle{% else %}circle{% endif %}"></i>
+                            <span>Submit Assignment</span>
+                        </div>
+                    </div>
+
+                    <!-- Assignment Information -->
+                    <div class="assignment-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Assignment Details</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <i class="fas fa-user text-primary"></i>
+                                    <span><strong>Teacher:</strong> {{ assignment.teacher.get_full_name|default:assignment.teacher.email }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-calendar text-primary"></i>
+                                    <span><strong>Due Date:</strong> {{ assignment.due_date|date:"M d, Y H:i" }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                {% if assignment.max_points %}
+                                <div class="info-item">
+                                    <i class="fas fa-star text-primary"></i>
+                                    <span><strong>Max Points:</strong> {{ assignment.max_points }}</span>
+                                </div>
+                                {% endif %}
+                                <div class="info-item">
+                                    <i class="fas fa-clock text-primary"></i>
+                                    <span><strong>Time Left:</strong> <span id="timeLeft">{{ assignment.due_date|timeuntil }}</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assignment Description -->
+                    <div class="mb-4">
+                        <h6><i class="fas fa-file-alt me-2"></i>Instructions</h6>
+                        <div class="p-3 bg-light rounded">
+                            {{ assignment.description|linebreaks }}
+                        </div>
+                    </div>
+
+                    <!-- Assignment Attachment -->
+                    {% if assignment.file %}
+                    <div class="mb-4">
+                        <h6><i class="fas fa-paperclip me-2"></i>Assignment Materials</h6>
+                        <div class="attachment-card">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-file-pdf fa-2x text-danger me-3"></i>
+                                    <div>
+                                        <div class="fw-bold">Assignment File</div>
+                                        <small class="text-muted">Click to download</small>
+                                    </div>
+                                </div>
+                                <a href="{{ assignment.file.url }}" class="btn btn-outline-primary" download>
+                                    <i class="fas fa-download me-2"></i>Download
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Submission Section -->
+                    {% if submission %}
+                    <div class="submission-success">
+                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                        <h4>Assignment Submitted Successfully!</h4>
+                        <p class="mb-3">You submitted this assignment on {{ submission.submitted_at|date:"M d, Y H:i" }}</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{{ submission.file.url }}" target="_blank" class="btn btn-light">
+                                <i class="fas fa-eye me-2"></i>View Submission
+                            </a>
+                            <a href="{{ submission.file.url }}" download class="btn btn-light">
+                                <i class="fas fa-download me-2"></i>Download
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="submission-area">
+                        <h6><i class="fas fa-upload me-2"></i>Submit Your Work</h6>
+                        <p class="text-muted mb-3">Upload your completed assignment file below</p>
+                        
+                        <form method="post" enctype="multipart/form-data" id="submissionForm">
+                            {% csrf_token %}
+                            
+                            <div class="file-upload-zone" id="uploadZone">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                <h5>Drop your file here or click to browse</h5>
+                                <p class="text-muted mb-3">Supported formats: PDF, DOC, DOCX, Images</p>
+                                <input type="file" name="file" class="d-none" id="fileInput" required 
+                                       accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt">
+                                <div id="selectedFile" class="mt-3" style="display: none;">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-file me-2"></i>
+                                        <span id="fileName"></span>
+                                        <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="clearFile()">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-warning border-0 rounded-3 mt-3">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Important:</strong> Make sure your file is complete and properly named before submitting. 
+                                You cannot resubmit after the deadline.
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-submit text-white btn-lg" id="submitBtn" disabled>
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Assignment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="{% url 'submit_assignment' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Assignments
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set due status color
+    const dueDate = new Date('{{ assignment.due_date|date:"Y-m-d H:i:s" }}');
+    const today = new Date();
+    const oneWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const dueStatus = document.getElementById('dueStatus');
+    
+    if (dueDate.toDateString() === today.toDateString()) {
+        dueStatus.classList.add('due-urgent');
+    } else if (dueDate <= oneWeek) {
+        dueStatus.classList.add('due-soon');
+    } else {
+        dueStatus.classList.add('due-normal');
+    }
+    
+    // File upload handling
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFile = document.getElementById('selectedFile');
+    const fileName = document.getElementById('fileName');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (uploadZone) {
+        uploadZone.addEventListener('click', () => fileInput.click());
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+        
+        fileInput.addEventListener('change', handleFileSelect);
+    }
+    
+    function handleFileSelect() {
+        const file = fileInput.files[0];
+        if (file) {
+            fileName.textContent = file.name;
+            selectedFile.style.display = 'block';
+            submitBtn.disabled = false;
+        }
+    }
+    
+    // Form submission confirmation
+    const form = document.getElementById('submissionForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('Are you sure you want to submit this assignment? You cannot change it after submission.')) {
+                e.preventDefault();
+            }
+        });
+    }
+});
+
+function clearFile() {
+    document.getElementById('fileInput').value = '';
+    document.getElementById('selectedFile').style.display = 'none';
+    document.getElementById('submitBtn').disabled = true;
+}
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

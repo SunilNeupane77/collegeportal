@@ -1,0 +1,484 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - ShankerDev Campus{% endblock %}
+
+{% block content %}
+<style>
+.student-dashboard {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.dashboard-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+}
+
+.student-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    border: none;
+    height: 100%;
+}
+
+.student-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.student-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.icon-primary { background: rgba(13, 110, 253, 0.1); color: #0d6efd; }
+.icon-success { background: rgba(25, 135, 84, 0.1); color: #198754; }
+.icon-warning { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
+.icon-info { background: rgba(13, 202, 240, 0.1); color: #0dcaf0; }
+.icon-danger { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
+.icon-secondary { background: rgba(108, 117, 125, 0.1); color: #6c757d; }
+
+.btn-modern {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.info-section {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.info-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 1.5rem;
+}
+
+.table-modern {
+    margin: 0;
+}
+
+.table-modern th {
+    border: none;
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+    padding: 1rem;
+}
+
+.table-modern td {
+    border: none;
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.quick-stats {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.stat-item {
+    text-align: center;
+    padding: 1rem;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.notification-item {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.notification-item:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.assignment-item {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.assignment-item:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    color: inherit;
+    text-decoration: none;
+}
+
+.attendance-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.attendance-good { background: #d1e7dd; color: #0f5132; }
+.attendance-warning { background: #fff3cd; color: #664d03; }
+.attendance-danger { background: #f8d7da; color: #842029; }
+</style>
+
+<div class="student-dashboard">
+    <div class="container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2"><i class="fas fa-graduation-cap me-3"></i>Student Dashboard</h2>
+                    <p class="mb-0 opacity-75">Welcome back, {{ user.get_full_name|default:user.username }} - Ready to learn today?</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex align-items-center justify-content-end">
+                        <i class="fas fa-clock me-2"></i>
+                        <span id="current-time"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        {% if profile %}
+        <div class="quick-stats">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-primary">{{ profile.semester|default:"N/A" }}</div>
+                        <div class="text-muted">Current Semester</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-success">{{ assignments.count }}</div>
+                        <div class="text-muted">Pending Assignments</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number {% if attendance_percent >= 80 %}text-success{% elif attendance_percent >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ attendance_percent|floatformat:1 }}%
+                        </div>
+                        <div class="text-muted">Attendance Rate</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-info">{{ notifications.count }}</div>
+                        <div class="text-muted">New Notifications</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card student-card">
+                    <div class="student-icon icon-primary mx-auto">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h5 class="text-center mb-3">My Attendance</h5>
+                    <p class="text-muted text-center mb-4">Track your daily attendance records and statistics</p>
+                    {% if attendance_percent >= 80 %}
+                    <div class="attendance-indicator attendance-good mx-auto mb-3">
+                        <i class="fas fa-check-circle"></i>Good Attendance
+                    </div>
+                    {% elif attendance_percent >= 60 %}
+                    <div class="attendance-indicator attendance-warning mx-auto mb-3">
+                        <i class="fas fa-exclamation-triangle"></i>Needs Improvement
+                    </div>
+                    {% else %}
+                    <div class="attendance-indicator attendance-danger mx-auto mb-3">
+                        <i class="fas fa-times-circle"></i>Critical
+                    </div>
+                    {% endif %}
+                    <a href="{% url 'view_my_attendance' %}" class="btn btn-primary btn-modern w-100">
+                        <i class="fas fa-eye me-2"></i>View Records
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card student-card">
+                    <div class="student-icon icon-success mx-auto">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Assignments</h5>
+                    <p class="text-muted text-center mb-4">View and submit your pending assignments</p>
+                    <a href="{% url 'submit_assignment' %}" class="btn btn-success btn-modern w-100">
+                        <i class="fas fa-clipboard-list me-2"></i>View Assignments
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card student-card">
+                    <div class="student-icon icon-warning mx-auto">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Fee Status</h5>
+                    <p class="text-muted text-center mb-4">Check your pending dues and payment status</p>
+                    <a href="{% url 'check_fee_status' %}" class="btn btn-warning btn-modern w-100">
+                        <i class="fas fa-money-bill me-2"></i>Check Fees
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card student-card">
+                    <div class="student-icon icon-info mx-auto">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Notifications</h5>
+                    <p class="text-muted text-center mb-4">Stay updated with campus news and announcements</p>
+                    <a href="{% url 'view_notifications' %}" class="btn btn-info btn-modern w-100">
+                        <i class="fas fa-envelope me-2"></i>View All
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card student-card">
+                    <div class="student-icon icon-danger mx-auto">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Exam Schedule</h5>
+                    <p class="text-muted text-center mb-4">View upcoming examination dates and routines</p>
+                    <a href="{% url 'view_exam_dates' %}" class="btn btn-danger btn-modern w-100">
+                        <i class="fas fa-file-alt me-2"></i>Exam Dates
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card student-card">
+                    <div class="student-icon icon-secondary mx-auto">
+                        <i class="fas fa-calendar-plus"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Campus Events</h5>
+                    <p class="text-muted text-center mb-4">Discover what's happening on campus</p>
+                    <a href="{% url 'view_events' %}" class="btn btn-secondary btn-modern w-100">
+                        <i class="fas fa-star me-2"></i>View Events
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Recent Notifications -->
+            <div class="col-lg-6 mb-4">
+                <div class="info-section">
+                    <div class="info-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Recent Updates</h5>
+                            <span class="badge bg-light text-primary">{{ notifications.count }} New</span>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        {% if notifications %}
+                        {% for note in notifications|slice:":5" %}
+                        <div class="notification-item">
+                            <p class="mb-1">{{ note.message|truncatewords:15 }}</p>
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>{{ note.created_at|timesince }} ago
+                            </small>
+                        </div>
+                        {% endfor %}
+                        <div class="text-center mt-3">
+                            <a href="{% url 'view_notifications' %}" class="btn btn-sm btn-outline-primary">
+                                View All Notifications
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-bell-slash fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No recent updates</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher Attendance -->
+            <div class="col-lg-6 mb-4">
+                <div class="info-section">
+                    <div class="info-header">
+                        <h5 class="mb-0"><i class="fas fa-chalkboard-teacher me-2"></i>Teacher Availability</h5>
+                    </div>
+                    <div class="table-responsive">
+                        {% if teachers_attendance %}
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th>Teacher</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for att in teachers_attendance %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-light rounded-circle me-2 d-flex align-items-center justify-content-center">
+                                                <i class="fas fa-user text-muted"></i>
+                                            </div>
+                                            {{ att.teacher.get_full_name|default:att.teacher.email|default:att.teacher.username }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if att.present %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Present
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>Absent
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <div class="p-4 text-center">
+                            <i class="fas fa-user-times fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No teacher attendance records for today</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Assignments -->
+        <div class="row">
+            <div class="col-12">
+                <div class="info-section">
+                    <div class="info-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-clipboard-list me-2"></i>Pending Assignments</h5>
+                            <span class="badge bg-light text-primary">{{ assignments.count }} Due</span>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        {% if assignments %}
+                        {% for assignment in assignments|slice:":5" %}
+                        <a href="{% url 'assignment_detail' assignment.id %}" class="assignment-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ assignment.title }}</h6>
+                                    <p class="text-muted mb-1 small">{{ assignment.description|truncatewords:12 }}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-user me-1"></i>
+                                        {% if assignment.teacher.first_name %}
+                                        {{ assignment.teacher.get_full_name }}
+                                        {% else %}
+                                        {{ assignment.teacher.email }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="badge bg-warning text-dark">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        Due: {{ assignment.due_date|date:"M d" }}
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        {{ assignment.due_date|timeuntil }} left
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                        <div class="text-center mt-3">
+                            <a href="{% url 'submit_assignment' %}" class="btn btn-sm btn-outline-primary">
+                                View All Assignments
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-check fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No pending assignments</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Real-time clock
+function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', { 
+        hour12: true, 
+        hour: '2-digit', 
+        minute: '2-digit' 
+    });
+    document.getElementById('current-time').textContent = timeString;
+}
+
+updateTime();
+setInterval(updateTime, 1000);
+
+// Add smooth animations
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.student-card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.classList.add('animate__animated', 'animate__fadeInUp');
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+{% endblock %}

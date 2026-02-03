@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block title %}Update Seats - ShankerDev Campus{% endblock %}
+{% block content %}
+<style>
+.seats-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(255, 193, 7, 0.15);
+    border: 1px solid rgba(255, 193, 7, 0.2);
+    overflow: hidden;
+}
+
+.seats-header {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    padding: 2rem;
+    text-align: center;
+    color: #212529;
+}
+
+.form-control-modern {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control-modern:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.15);
+    background: white;
+}
+
+.btn-seats {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    color: #212529;
+}
+
+.btn-seats:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+    color: #212529;
+}
+
+.course-info {
+    background: rgba(255, 193, 7, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.seat-counter {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.seat-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #ffc107;
+    background: white;
+    color: #ffc107;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.seat-btn:hover {
+    background: #ffc107;
+    color: white;
+}
+
+.seat-display {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ffc107;
+    min-width: 60px;
+    text-align: center;
+}
+</style>
+
+<div class="container" style="margin-top: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card seats-card border-0">
+                <div class="seats-header">
+                    <i class="fas fa-chair mb-3" style="font-size: 3rem;"></i>
+                    <h2 class="mb-2">Update Course Seats</h2>
+                    <p class="mb-0 opacity-75">Manage available seats for courses</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="post" id="seatsForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-book me-2"></i>Select Course
+                            </label>
+                            {{ form.course }}
+                            <div class="form-text text-muted mt-2">
+                                <i class="fas fa-info-circle me-1"></i>Choose the course to update seat availability
+                            </div>
+                        </div>
+
+                        <div id="course-info" class="course-info" style="display: none;">
+                            <h6><i class="fas fa-info-circle me-2"></i>Course Information</h6>
+                            <div id="course-details"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-users me-2"></i>Available Seats
+                            </label>
+                            <div class="seat-counter">
+                                <button type="button" class="seat-btn" onclick="adjustSeats(-1)">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <div class="seat-display" id="seatDisplay">0</div>
+                                <button type="button" class="seat-btn" onclick="adjustSeats(1)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            {{ form.available_seats }}
+                            <div class="form-text text-muted mt-2">
+                                <i class="fas fa-lightbulb me-1"></i>Use +/- buttons or type directly
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning border-0 rounded-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Note:</strong> This will update the total available seats for the selected course. 
+                            Students will see this updated count when browsing courses.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-seats btn-lg">
+                                <i class="fas fa-save me-2"></i>Update Seats
+                            </button>
+                            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentSeats = 0;
+
+function adjustSeats(change) {
+    currentSeats = Math.max(0, currentSeats + change);
+    updateSeatDisplay();
+}
+
+function updateSeatDisplay() {
+    document.getElementById('seatDisplay').textContent = currentSeats;
+    document.getElementById('id_available_seats').value = currentSeats;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const seatsInput = document.getElementById('id_available_seats');
+    const courseSelect = document.getElementById('id_course');
+    
+    // Style the form fields
+    seatsInput.classList.add('form-control', 'form-control-modern');
+    seatsInput.style.display = 'none'; // Hide the actual input
+    courseSelect.classList.add('form-control', 'form-control-modern');
+    
+    // Update display when input changes
+    seatsInput.addEventListener('input', function() {
+        currentSeats = parseInt(this.value) || 0;
+        document.getElementById('seatDisplay').textContent = currentSeats;
+    });
+    
+    // Initialize display
+    currentSeats = parseInt(seatsInput.value) || 0;
+    updateSeatDisplay();
+    
+    // Course selection handler
+    courseSelect.addEventListener('change', function() {
+        const courseInfo = document.getElementById('course-info');
+        const courseDetails = document.getElementById('course-details');
+        
+        if (this.value) {
+            // Show course info (you can expand this with AJAX to fetch course details)
+            courseInfo.style.display = 'block';
+            courseDetails.innerHTML = `
+                <p class="mb-1"><strong>Course:</strong> ${this.options[this.selectedIndex].text}</p>
+                <p class="mb-0"><strong>Current Status:</strong> Ready for seat update</p>
+            `;
+        } else {
+            courseInfo.style.display = 'none';
+        }
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

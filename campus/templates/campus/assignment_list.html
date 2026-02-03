@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+{% block title %}My Assignments - ShankerDev Campus{% endblock %}
+
+{% block content %}
+<style>
+.assignments-dashboard {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.assignments-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+}
+
+.assignment-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.assignment-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    text-decoration: none;
+}
+
+.assignment-card.urgent {
+    border-left-color: #dc3545;
+}
+
+.assignment-card.due-soon {
+    border-left-color: #ffc107;
+}
+
+.assignment-card.normal {
+    border-left-color: #198754;
+}
+
+.assignment-meta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.due-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.due-urgent {
+    background: #dc3545;
+    color: white;
+}
+
+.due-soon {
+    background: #ffc107;
+    color: #212529;
+}
+
+.due-normal {
+    background: #198754;
+    color: white;
+}
+
+.filter-section {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.stats-row {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.stat-item {
+    text-align: center;
+    padding: 1rem;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+</style>
+
+<div class="assignments-dashboard">
+    <div class="container">
+        <!-- Header -->
+        <div class="assignments-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2"><i class="fas fa-tasks me-3"></i>My Assignments</h2>
+                    <p class="mb-0 opacity-75">Track and submit your pending assignments</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-row">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-primary">{{ assignments.count }}</div>
+                        <div class="text-muted">Total Assignments</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-danger" id="urgentCount">0</div>
+                        <div class="text-muted">Due Today</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-warning" id="soonCount">0</div>
+                        <div class="text-muted">Due This Week</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-success" id="normalCount">0</div>
+                        <div class="text-muted">Others</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h6><i class="fas fa-filter me-2"></i>Filter Assignments</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    <select class="form-control" id="subjectFilter">
+                        <option value="">All Subjects</option>
+                        {% for assignment in assignments %}
+                        <option value="{{ assignment.subject.name }}">{{ assignment.subject.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-control" id="priorityFilter">
+                        <option value="">All Priorities</option>
+                        <option value="urgent">Due Today</option>
+                        <option value="soon">Due This Week</option>
+                        <option value="normal">Others</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-search me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignments List -->
+        <div class="row">
+            <div class="col-12">
+                {% if assignments %}
+                <div id="assignmentsList">
+                    {% for assignment in assignments %}
+                    <a href="{% url 'assignment_detail' assignment.id %}" class="assignment-card d-block text-decoration-none text-dark" 
+                       data-subject="{{ assignment.subject.name }}" data-due="{{ assignment.due_date|date:'Y-m-d' }}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5 class="mb-2">{{ assignment.title }}</h5>
+                                <p class="text-muted mb-3">{{ assignment.description|truncatewords:25 }}</p>
+                                
+                                <div class="assignment-meta">
+                                    <div class="meta-item">
+                                        <i class="fas fa-book"></i>
+                                        <span>{{ assignment.subject.name }}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <i class="fas fa-user"></i>
+                                        <span>{{ assignment.teacher.get_full_name|default:assignment.teacher.email }}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <i class="fas fa-layer-group"></i>
+                                        <span>Semester {{ assignment.semester }}</span>
+                                    </div>
+                                    {% if assignment.max_points %}
+                                    <div class="meta-item">
+                                        <i class="fas fa-star"></i>
+                                        <span>{{ assignment.max_points }} points</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="text-end">
+                                <div class="due-badge" id="badge-{{ assignment.id }}">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    Due: {{ assignment.due_date|date:"M d" }}
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted">{{ assignment.due_date|timeuntil }} left</small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-clipboard-check fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Pending Assignments</h5>
+                    <p class="text-muted">Great job! You're all caught up with your assignments.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    categorizeAssignments();
+    calculateStats();
+});
+
+function categorizeAssignments() {
+    const today = new Date();
+    const oneWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    document.querySelectorAll('.assignment-card').forEach(card => {
+        const dueDate = new Date(card.dataset.due);
+        const badge = card.querySelector('.due-badge');
+        
+        if (dueDate.toDateString() === today.toDateString()) {
+            card.classList.add('urgent');
+            badge.classList.add('due-urgent');
+        } else if (dueDate <= oneWeek) {
+            card.classList.add('due-soon');
+            badge.classList.add('due-soon');
+        } else {
+            card.classList.add('normal');
+            badge.classList.add('due-normal');
+        }
+    });
+}
+
+function calculateStats() {
+    const urgentCount = document.querySelectorAll('.assignment-card.urgent').length;
+    const soonCount = document.querySelectorAll('.assignment-card.due-soon').length;
+    const normalCount = document.querySelectorAll('.assignment-card.normal').length;
+    
+    document.getElementById('urgentCount').textContent = urgentCount;
+    document.getElementById('soonCount').textContent = soonCount;
+    document.getElementById('normalCount').textContent = normalCount;
+}
+
+function applyFilters() {
+    const subjectFilter = document.getElementById('subjectFilter').value;
+    const priorityFilter = document.getElementById('priorityFilter').value;
+    const cards = document.querySelectorAll('.assignment-card');
+    
+    cards.forEach(card => {
+        let showCard = true;
+        
+        // Subject filter
+        if (subjectFilter && card.dataset.subject !== subjectFilter) {
+            showCard = false;
+        }
+        
+        // Priority filter
+        if (priorityFilter) {
+            if (priorityFilter === 'urgent' && !card.classList.contains('urgent')) {
+                showCard = false;
+            } else if (priorityFilter === 'soon' && !card.classList.contains('due-soon')) {
+                showCard = false;
+            } else if (priorityFilter === 'normal' && !card.classList.contains('normal')) {
+                showCard = false;
+            }
+        }
+        
+        card.style.display = showCard ? 'block' : 'none';
+    });
+}
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

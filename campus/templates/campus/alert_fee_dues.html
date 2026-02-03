@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% block title %}Alert Fee Dues - ShankerDev Campus{% endblock %}
+{% block content %}
+<style>
+.fee-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(108, 117, 125, 0.15);
+    border: 1px solid rgba(108, 117, 125, 0.2);
+    overflow: hidden;
+}
+
+.fee-header {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    padding: 2rem;
+    text-align: center;
+    color: white;
+}
+
+.form-control-modern {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control-modern:focus {
+    border-color: #6c757d;
+    box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.15);
+    background: white;
+}
+
+.btn-fee {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+}
+
+.btn-fee:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+}
+
+.amount-input {
+    position: relative;
+}
+
+.currency-symbol {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    font-weight: bold;
+    z-index: 10;
+}
+
+.amount-field {
+    padding-left: 40px !important;
+}
+
+.student-search {
+    position: relative;
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.search-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.search-item:hover {
+    background: #f8f9fa;
+}
+
+.fee-summary {
+    background: rgba(108, 117, 125, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+</style>
+
+<div class="container" style="margin-top: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card fee-card border-0">
+                <div class="fee-header">
+                    <i class="fas fa-dollar-sign mb-3" style="font-size: 3rem;"></i>
+                    <h2 class="mb-2">Alert Fee Dues</h2>
+                    <p class="mb-0 opacity-75">Send fee payment reminders to students</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="post" id="feeForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user-graduate me-2"></i>Select Student
+                            </label>
+                            <div class="student-search">
+                                {{ form.student }}
+                                <div class="search-results" id="searchResults"></div>
+                            </div>
+                            <div class="form-text text-muted mt-2">
+                                <i class="fas fa-search me-1"></i>Search and select the student to send fee alert
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-money-bill me-2"></i>Fee Amount
+                                </label>
+                                <div class="amount-input">
+                                    <span class="currency-symbol">Rs.</span>
+                                    {{ form.amount }}
+                                </div>
+                                <div class="form-text text-muted mt-2">
+                                    <i class="fas fa-calculator me-1"></i>Enter the due amount in Nepali Rupees
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-calendar-times me-2"></i>Due Date
+                                </label>
+                                {{ form.due_date }}
+                                <div class="form-text text-muted mt-2">
+                                    <i class="fas fa-clock me-1"></i>Payment deadline
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-sticky-note me-2"></i>Description
+                            </label>
+                            {{ form.description }}
+                            <div class="form-text text-muted mt-2">
+                                <i class="fas fa-info-circle me-1"></i>Additional details about the fee (optional)
+                            </div>
+                        </div>
+
+                        <div class="fee-summary" id="feeSummary" style="display: none;">
+                            <h6><i class="fas fa-receipt me-2"></i>Fee Alert Summary</h6>
+                            <div id="summaryContent"></div>
+                        </div>
+
+                        <div class="alert alert-warning border-0 rounded-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Note:</strong> The student will receive an email notification and 
+                            the fee due will appear in their dashboard.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-fee text-white btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Send Fee Alert
+                            </button>
+                            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Style form fields
+    const studentField = document.getElementById('id_student');
+    const amountField = document.getElementById('id_amount');
+    const dueDateField = document.getElementById('id_due_date');
+    const descField = document.getElementById('id_description');
+    
+    studentField.classList.add('form-control', 'form-control-modern');
+    amountField.classList.add('form-control', 'form-control-modern', 'amount-field');
+    dueDateField.classList.add('form-control', 'form-control-modern');
+    descField.classList.add('form-control', 'form-control-modern');
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    dueDateField.setAttribute('min', today);
+    
+    // Placeholders
+    amountField.placeholder = '0.00';
+    descField.placeholder = 'Enter fee description (e.g., Semester Fee, Library Fee, etc.)';
+    descField.rows = 3;
+    
+    // Amount formatting
+    amountField.addEventListener('input', function() {
+        let value = this.value.replace(/[^\d.]/g, '');
+        if (value.split('.').length > 2) {
+            value = value.substring(0, value.lastIndexOf('.'));
+        }
+        this.value = value;
+        updateSummary();
+    });
+    
+    // Live summary update
+    function updateSummary() {
+        const student = studentField.options[studentField.selectedIndex]?.text;
+        const amount = amountField.value;
+        const dueDate = dueDateField.value;
+        const description = descField.value;
+        
+        const summary = document.getElementById('feeSummary');
+        const summaryContent = document.getElementById('summaryContent');
+        
+        if (student && student !== '---------' && amount && dueDate) {
+            summary.style.display = 'block';
+            summaryContent.innerHTML = `
+                <p class="mb-1"><strong>Student:</strong> ${student}</p>
+                <p class="mb-1"><strong>Amount:</strong> Rs. ${amount}</p>
+                <p class="mb-1"><strong>Due Date:</strong> ${new Date(dueDate).toLocaleDateString()}</p>
+                ${description ? `<p class="mb-0"><strong>Description:</strong> ${description}</p>` : ''}
+            `;
+        } else {
+            summary.style.display = 'none';
+        }
+    }
+    
+    studentField.addEventListener('change', updateSummary);
+    dueDateField.addEventListener('change', updateSummary);
+    descField.addEventListener('input', updateSummary);
+    
+    // Form validation
+    document.getElementById('feeForm').addEventListener('submit', function(e) {
+        if (!studentField.value) {
+            e.preventDefault();
+            alert('Please select a student');
+            studentField.focus();
+            return;
+        }
+        
+        if (!amountField.value || parseFloat(amountField.value) <= 0) {
+            e.preventDefault();
+            alert('Please enter a valid fee amount');
+            amountField.focus();
+            return;
+        }
+        
+        if (!dueDateField.value) {
+            e.preventDefault();
+            alert('Please select a due date');
+            dueDateField.focus();
+            return;
+        }
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

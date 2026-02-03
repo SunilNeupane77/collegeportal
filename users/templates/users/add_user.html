@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}Register New User - Admin{% endblock %}
+
+{% block content %}
+<style>
+.user-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(13, 110, 253, 0.15);
+    border: 1px solid rgba(13, 110, 253, 0.2);
+    overflow: hidden;
+}
+
+.user-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    padding: 2rem;
+    text-align: center;
+    color: white;
+}
+
+.form-control-modern {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control-modern:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    background: white;
+}
+
+.btn-user {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+}
+
+.btn-user:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+}
+
+.role-selector {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.role-option {
+    flex: 1;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.role-option:hover {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+}
+
+.role-option.selected {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.1);
+}
+
+.role-option input[type="radio"] {
+    display: none;
+}
+
+.role-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.form-section {
+    background: rgba(13, 110, 253, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-title {
+    color: #0d6efd;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+</style>
+
+<div class="container" style="margin-top: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card user-card border-0">
+                <div class="user-header">
+                    <i class="fas fa-user-plus mb-3" style="font-size: 3rem;"></i>
+                    <h2 class="mb-2">Register New User</h2>
+                    <p class="mb-0 opacity-75">Create accounts for students and teachers</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="alert alert-info border-0 rounded-3 mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> A random password will be generated and emailed to the user. 
+                        They can change it after their first login.
+                    </div>
+
+                    <form method="post" id="userForm">
+                        {% csrf_token %}
+
+                        <!-- Role Selection -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <i class="fas fa-user-tag"></i>
+                                Select User Role
+                            </div>
+                            <div class="role-selector">
+                                <label class="role-option" for="role_student">
+                                    <input type="radio" name="role" value="student" id="role_student">
+                                    <i class="fas fa-graduation-cap role-icon text-primary"></i>
+                                    <div class="fw-bold">Student</div>
+                                    <small class="text-muted">Learning Account</small>
+                                </label>
+                                <label class="role-option" for="role_teacher">
+                                    <input type="radio" name="role" value="teacher" id="role_teacher">
+                                    <i class="fas fa-chalkboard-teacher role-icon text-success"></i>
+                                    <div class="fw-bold">Teacher</div>
+                                    <small class="text-muted">Teaching Account</small>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Personal Information -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <i class="fas fa-user"></i>
+                                Personal Information
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-user me-2"></i>First Name
+                                    </label>
+                                    {{ form.first_name }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-user me-2"></i>Last Name
+                                    </label>
+                                    {{ form.last_name }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <i class="fas fa-address-book"></i>
+                                Contact Information
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-envelope me-2"></i>Email Address
+                                    </label>
+                                    {{ form.email }}
+                                    <div class="form-text text-muted">
+                                        <i class="fas fa-info-circle me-1"></i>This will be their username
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-phone me-2"></i>Phone Number
+                                    </label>
+                                    {{ form.phone_number }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Fields (if any) -->
+                        {% for field in form %}
+                            {% if field.name not in "first_name,last_name,email,phone_number,role" %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors }}</div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-user text-white btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Create User Account
+                            </button>
+                            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Style all form fields
+    const formFields = document.querySelectorAll('input, select, textarea');
+    formFields.forEach(field => {
+        if (!field.type || field.type !== 'radio') {
+            field.classList.add('form-control', 'form-control-modern');
+        }
+    });
+    
+    // Add placeholders
+    document.getElementById('id_first_name').placeholder = 'Enter first name';
+    document.getElementById('id_last_name').placeholder = 'Enter last name';
+    document.getElementById('id_email').placeholder = 'user@example.com';
+    document.getElementById('id_phone_number').placeholder = '+977-XXXXXXXXXX';
+    
+    // Role selection handling
+    const roleOptions = document.querySelectorAll('.role-option');
+    const roleRadios = document.querySelectorAll('input[name="role"]');
+    
+    roleOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            roleOptions.forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+    });
+    
+    roleRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            roleOptions.forEach(opt => opt.classList.remove('selected'));
+            this.closest('.role-option').classList.add('selected');
+        });
+    });
+    
+    // Form validation
+    document.getElementById('userForm').addEventListener('submit', function(e) {
+        const role = document.querySelector('input[name="role"]:checked');
+        const firstName = document.getElementById('id_first_name').value.trim();
+        const lastName = document.getElementById('id_last_name').value.trim();
+        const email = document.getElementById('id_email').value.trim();
+        
+        if (!role) {
+            e.preventDefault();
+            alert('Please select a user role');
+            return;
+        }
+        
+        if (!firstName) {
+            e.preventDefault();
+            document.getElementById('id_first_name').focus();
+            alert('Please enter first name');
+            return;
+        }
+        
+        if (!lastName) {
+            e.preventDefault();
+            document.getElementById('id_last_name').focus();
+            alert('Please enter last name');
+            return;
+        }
+        
+        if (!email) {
+            e.preventDefault();
+            document.getElementById('id_email').focus();
+            alert('Please enter email address');
+            return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            document.getElementById('id_email').focus();
+            alert('Please enter a valid email address');
+            return;
+        }
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

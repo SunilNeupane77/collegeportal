@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance - ShankerDev Campus{% endblock %}
+{% block content %}
+<style>
+.attendance-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(25, 135, 84, 0.15);
+    border: 1px solid rgba(25, 135, 84, 0.2);
+    overflow: hidden;
+}
+
+.attendance-header {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    padding: 2rem;
+    text-align: center;
+    color: white;
+}
+
+.student-row {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.student-row:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-color: #198754;
+}
+
+.student-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.student-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #198754, #20c997);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+.attendance-toggle {
+    display: flex;
+    background: #f8f9fa;
+    border-radius: 25px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.toggle-option {
+    flex: 1;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    border: none;
+    background: transparent;
+}
+
+.toggle-option.present {
+    background: #198754;
+    color: white;
+}
+
+.toggle-option.absent {
+    background: #dc3545;
+    color: white;
+}
+
+.toggle-option:not(.present):not(.absent) {
+    color: #6c757d;
+}
+
+.toggle-option:hover:not(.present):not(.absent) {
+    background: #e9ecef;
+}
+
+.btn-attendance {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
+}
+
+.btn-attendance:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(25, 135, 84, 0.4);
+}
+
+.attendance-summary {
+    background: rgba(25, 135, 84, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.search-box {
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.search-box:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+    outline: none;
+}
+
+.bulk-actions {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.bulk-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.bulk-btn:hover {
+    background: #f8f9fa;
+}
+</style>
+
+<div class="container" style="margin-top: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card attendance-card border-0">
+                <div class="attendance-header">
+                    <i class="fas fa-user-check mb-3" style="font-size: 3rem;"></i>
+                    <h2 class="mb-2">Mark Student Attendance</h2>
+                    <p class="mb-0 opacity-75">Record daily attendance for {{ students.count }} students</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Search and Bulk Actions -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <input type="text" class="search-box w-100" id="studentSearch" 
+                                   placeholder="Search students by name or email...">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bulk-actions">
+                                <button type="button" class="bulk-btn" onclick="markAllPresent()">
+                                    <i class="fas fa-check me-1"></i>Mark All Present
+                                </button>
+                                <button type="button" class="bulk-btn" onclick="markAllAbsent()">
+                                    <i class="fas fa-times me-1"></i>Mark All Absent
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Summary -->
+                    <div class="attendance-summary">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <div class="fw-bold text-success" id="presentCount">0</div>
+                                <small class="text-muted">Present</small>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="fw-bold text-danger" id="absentCount">0</div>
+                                <small class="text-muted">Absent</small>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="fw-bold text-primary" id="totalCount">{{ students.count }}</div>
+                                <small class="text-muted">Total Students</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" id="attendanceForm">
+                        {% csrf_token %}
+                        
+                        <div id="studentsList">
+                            {% for student in students %}
+                            <div class="student-row" data-student-name="{{ student.get_full_name|default:student.email|lower }}">
+                                <input type="hidden" name="students" value="{{ student.id }}">
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="student-info">
+                                        <div class="student-avatar">
+                                            {{ student.first_name.0|default:student.email.0|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">
+                                                {% if student.get_full_name %}
+                                                    {{ student.get_full_name }}
+                                                {% else %}
+                                                    {{ student.email }}
+                                                {% endif %}
+                                            </div>
+                                            <small class="text-muted">{{ student.email }}</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="attendance-toggle">
+                                        <button type="button" class="toggle-option present" 
+                                                onclick="setAttendance({{ student.id }}, 'present')" 
+                                                id="present_{{ student.id }}">
+                                            <i class="fas fa-check me-1"></i>Present
+                                        </button>
+                                        <button type="button" class="toggle-option" 
+                                                onclick="setAttendance({{ student.id }}, 'absent')" 
+                                                id="absent_{{ student.id }}">
+                                            <i class="fas fa-times me-1"></i>Absent
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <input type="hidden" name="status_{{ student.id }}" 
+                                       value="present" id="status_{{ student.id }}">
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-attendance text-white btn-lg">
+                                <i class="fas fa-save me-2"></i>Submit Attendance
+                            </button>
+                            <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let attendanceData = {};
+
+// Initialize all students as present
+document.addEventListener('DOMContentLoaded', function() {
+    {% for student in students %}
+    attendanceData[{{ student.id }}] = 'present';
+    {% endfor %}
+    updateSummary();
+});
+
+function setAttendance(studentId, status) {
+    attendanceData[studentId] = status;
+    
+    // Update UI
+    const presentBtn = document.getElementById(`present_${studentId}`);
+    const absentBtn = document.getElementById(`absent_${studentId}`);
+    const statusInput = document.getElementById(`status_${studentId}`);
+    
+    presentBtn.classList.remove('present');
+    absentBtn.classList.remove('absent');
+    
+    if (status === 'present') {
+        presentBtn.classList.add('present');
+    } else {
+        absentBtn.classList.add('absent');
+    }
+    
+    statusInput.value = status;
+    updateSummary();
+}
+
+function markAllPresent() {
+    Object.keys(attendanceData).forEach(studentId => {
+        setAttendance(parseInt(studentId), 'present');
+    });
+}
+
+function markAllAbsent() {
+    Object.keys(attendanceData).forEach(studentId => {
+        setAttendance(parseInt(studentId), 'absent');
+    });
+}
+
+function updateSummary() {
+    const present = Object.values(attendanceData).filter(status => status === 'present').length;
+    const absent = Object.values(attendanceData).filter(status => status === 'absent').length;
+    
+    document.getElementById('presentCount').textContent = present;
+    document.getElementById('absentCount').textContent = absent;
+}
+
+// Search functionality
+document.getElementById('studentSearch').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const studentRows = document.querySelectorAll('.student-row');
+    
+    studentRows.forEach(row => {
+        const studentName = row.getAttribute('data-student-name');
+        if (studentName.includes(searchTerm)) {
+            row.style.display = 'block';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+// Form submission confirmation
+document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+    const present = Object.values(attendanceData).filter(status => status === 'present').length;
+    const absent = Object.values(attendanceData).filter(status => status === 'absent').length;
+    
+    if (!confirm(`Submit attendance for ${present} present and ${absent} absent students?`)) {
+        e.preventDefault();
+    }
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

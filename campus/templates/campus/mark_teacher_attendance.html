@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% block title %}Mark Teacher Attendance - ShankerDev Campus{% endblock %}
+{% block content %}
+<style>
+.teacher-attendance-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(255, 193, 7, 0.15);
+    border: 1px solid rgba(255, 193, 7, 0.2);
+    overflow: hidden;
+}
+
+.teacher-attendance-header {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    padding: 2rem;
+    text-align: center;
+    color: #212529;
+}
+
+.attendance-options {
+    display: flex;
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.attendance-option {
+    flex: 1;
+    background: white;
+    border: 3px solid #e9ecef;
+    border-radius: 15px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.attendance-option:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.attendance-option.selected.present {
+    border-color: #198754;
+    background: rgba(25, 135, 84, 0.1);
+}
+
+.attendance-option.selected.absent {
+    border-color: #dc3545;
+    background: rgba(220, 53, 69, 0.1);
+}
+
+.attendance-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.present .attendance-icon {
+    color: #198754;
+}
+
+.absent .attendance-icon {
+    color: #dc3545;
+}
+
+.attendance-option input[type="radio"] {
+    display: none;
+}
+
+.attendance-option h4 {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.attendance-option p {
+    color: #6c757d;
+    margin: 0;
+}
+
+.btn-attendance-submit {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    color: #212529;
+}
+
+.btn-attendance-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+    color: #212529;
+}
+
+.current-status {
+    background: rgba(255, 193, 7, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.time-display {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.location-info {
+    background: rgba(255, 193, 7, 0.05);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.check-animation {
+    display: none;
+    color: #198754;
+    font-size: 4rem;
+    animation: checkPulse 0.6s ease-in-out;
+}
+
+@keyframes checkPulse {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+</style>
+
+<div class="container" style="margin-top: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card teacher-attendance-card border-0">
+                <div class="teacher-attendance-header">
+                    <i class="fas fa-user-clock mb-3" style="font-size: 3rem;"></i>
+                    <h2 class="mb-2">Teacher Check-In</h2>
+                    <p class="mb-0 opacity-75">Record your daily attendance</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Current Time Display -->
+                    <div class="time-display">
+                        <h5 class="mb-1">Current Time</h5>
+                        <div class="h4 text-primary" id="currentTime"></div>
+                        <small class="text-muted" id="currentDate"></small>
+                    </div>
+
+                    <!-- Current Status (if any) -->
+                    <div class="current-status">
+                        <h6><i class="fas fa-info-circle me-2"></i>Today's Status</h6>
+                        <p class="mb-0">Mark your attendance for today</p>
+                    </div>
+
+                    <form method="post" id="attendanceForm">
+                        {% csrf_token %}
+                        
+                        <div class="attendance-options">
+                            <label class="attendance-option present selected" for="present_true">
+                                <input type="radio" name="present" id="present_true" value="True" checked>
+                                <i class="fas fa-check-circle attendance-icon"></i>
+                                <h4>Present</h4>
+                                <p>I'm here and ready to teach</p>
+                            </label>
+                            
+                            <label class="attendance-option absent" for="present_false">
+                                <input type="radio" name="present" id="present_false" value="False">
+                                <i class="fas fa-times-circle attendance-icon"></i>
+                                <h4>Absent</h4>
+                                <p>Unable to attend today</p>
+                            </label>
+                        </div>
+
+                        <!-- Location Info -->
+                        <div class="location-info">
+                            <h6><i class="fas fa-map-marker-alt me-2"></i>Location Information</h6>
+                            <p class="mb-0 small text-muted">
+                                <i class="fas fa-building me-1"></i>ShankerDev Campus, Putalisadak, Kathmandu
+                            </p>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-attendance-submit btn-lg">
+                                <i class="fas fa-clock me-2"></i>Submit Attendance
+                            </button>
+                            <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Success Animation -->
+                    <div class="text-center mt-3">
+                        <i class="fas fa-check-circle check-animation" id="successAnimation"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update time display
+function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', { 
+        hour12: true, 
+        hour: '2-digit', 
+        minute: '2-digit',
+        second: '2-digit'
+    });
+    const dateString = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    
+    document.getElementById('currentTime').textContent = timeString;
+    document.getElementById('currentDate').textContent = dateString;
+}
+
+updateTime();
+setInterval(updateTime, 1000);
+
+// Handle attendance option selection
+document.addEventListener('DOMContentLoaded', function() {
+    const attendanceOptions = document.querySelectorAll('.attendance-option');
+    const radioButtons = document.querySelectorAll('input[name="present"]');
+    
+    attendanceOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Remove selected class from all options
+            attendanceOptions.forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            this.classList.add('selected');
+            
+            // Check the corresponding radio button
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+        });
+    });
+    
+    // Form submission with animation
+    document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+        const selectedOption = document.querySelector('input[name="present"]:checked');
+        const status = selectedOption.value === 'True' ? 'Present' : 'Absent';
+        
+        if (confirm(`Confirm your attendance as: ${status}?`)) {
+            // Show success animation
+            const successAnimation = document.getElementById('successAnimation');
+            successAnimation.style.display = 'block';
+            
+            // Optional: Add a small delay before actual submission
+            setTimeout(() => {
+                // Form will submit normally
+            }, 500);
+        } else {
+            e.preventDefault();
+        }
+    });
+});
+
+// Add some interactive feedback
+document.querySelectorAll('.attendance-option').forEach(option => {
+    option.addEventListener('mouseenter', function() {
+        if (!this.classList.contains('selected')) {
+            this.style.transform = 'translateY(-3px)';
+        }
+    });
+    
+    option.addEventListener('mouseleave', function() {
+        if (!this.classList.contains('selected')) {
+            this.style.transform = 'translateY(0)';
+        }
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

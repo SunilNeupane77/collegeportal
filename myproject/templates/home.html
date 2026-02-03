@@ -1,0 +1,606 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome - ShankerDev Campus{% endblock %}
+
+{% block content %}
+<style>
+:root {
+    --primary-color: #6C5DD3;
+    --primary-light: #8B7AF0;
+    --secondary-color: #FF754C;
+    --bg-color: #F0F2F5;
+    --text-dark: #1F1F1F;
+    --text-muted: #8F9BB3;
+    --white: #ffffff;
+    --glass-bg: rgba(255, 255, 255, 0.95);
+    --border-radius: 20px;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    scroll-behavior: smooth;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, rgba(108, 93, 211, 0.9) 0%, rgba(139, 122, 240, 0.8) 100%), 
+                url('/static/shankerdev.jpeg') no-repeat center center;
+    background-size: cover;
+    background-attachment: fixed;
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeInUp 1s ease-out;
+}
+
+.hero-subtitle {
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-weight: 300;
+    margin-bottom: 3rem;
+    opacity: 0.95;
+    line-height: 1.6;
+    animation: fadeInUp 1s ease-out 0.2s both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn-hero {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, #ff8a65 100%);
+    color: var(--white);
+    border: none;
+    padding: 1.2rem 3rem;
+    font-weight: 600;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition);
+    box-shadow: 0 4px 15px rgba(255, 117, 76, 0.4);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 1s ease-out 0.4s both;
+}
+
+.btn-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-hero:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(255, 117, 76, 0.6);
+    color: var(--white);
+}
+
+.btn-hero:hover::before {
+    left: 100%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 4rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    font-size: clamp(2rem, 4vw, 3rem);
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 2px;
+}
+
+.about-section {
+    padding: 8rem 0;
+    background: var(--bg-color);
+    position: relative;
+}
+
+.about-content {
+    background: var(--white);
+    border-radius: var(--border-radius);
+    padding: 3rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid #e9ecef;
+}
+
+.campus-image {
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    width: 100%;
+    height: 450px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.campus-image:hover {
+    transform: scale(1.02);
+}
+
+.info-cards-section {
+    padding: 8rem 0;
+    background: var(--white);
+}
+
+.info-card {
+    background: var(--white);
+    border-radius: var(--border-radius);
+    padding: 2.5rem;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    height: 100%;
+    text-align: center;
+    border: 1px solid #e9ecef;
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,.08);
+}
+
+.info-card i {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    color: var(--primary-color);
+}
+
+.features-section {
+    padding: 8rem 0;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+    color: var(--white);
+    position: relative;
+}
+
+.feature-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--border-radius);
+    padding: 2.5rem;
+    text-align: center;
+    transition: var(--transition);
+    height: 100%;
+    position: relative;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.feature-card i {
+    font-size: 3rem;
+    color: var(--secondary-color);
+    margin-bottom: 1.5rem;
+}
+
+.course-structure {
+    padding: 8rem 0;
+    background: var(--bg-color);
+}
+
+.course-card {
+    background: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    transition: var(--transition);
+    height: 100%;
+    border: 1px solid #e9ecef;
+}
+
+.course-card:hover {
+    box-shadow: 0 15px 35px rgba(0,0,0,.08);
+    transform: translateY(-3px);
+}
+
+.course-card .card-header {
+    background: var(--primary-color);
+    color: var(--white);
+    font-weight: 600;
+    font-size: 1.2rem;
+    padding: 1.5rem;
+}
+
+.list-group-item {
+    border: none;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.list-group-item:hover {
+    background-color: var(--bg-color);
+}
+
+.cta-section {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, #ff8a65 100%);
+    color: var(--white);
+    padding: 6rem 0;
+    text-align: center;
+    position: relative;
+}
+
+.btn-cta {
+    background: var(--white);
+    color: var(--secondary-color);
+    border: none;
+    padding: 1.2rem 3rem;
+    font-weight: 600;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    transition: var(--transition);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-cta:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(255,255,255,0.3);
+    color: var(--secondary-color);
+}
+
+.data-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border: 1px solid #e9ecef;
+    transition: var(--transition);
+}
+
+.data-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+.badge-custom {
+    background: var(--primary-color);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--white);
+    animation: bounce 2s infinite;
+    cursor: pointer;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+    40% { transform: translateX(-50%) translateY(-10px); }
+    60% { transform: translateX(-50%) translateY(-5px); }
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        background-attachment: scroll;
+        min-height: 80vh;
+    }
+    
+    .campus-image {
+        height: 300px;
+    }
+    
+    .about-content, .info-card, .feature-card {
+        padding: 2rem;
+    }
+}
+</style>
+</style>
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">Welcome to ShankerDev Campus</h1>
+            <p class="hero-subtitle">Excellence in Education. Shaping Future Leaders in Technology and Management.</p>
+            <a href="{% url 'login_selection' %}" class="btn-hero">
+                <i class="fas fa-user-circle"></i> Login to Portal
+            </a>
+        </div>
+    </div>
+    <div class="scroll-indicator">
+        <i class="fas fa-chevron-down fa-2x"></i>
+    </div>
+</div>
+
+<!-- About Section -->
+<div class="about-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5">
+                <div class="about-content">
+                    <h2 class="mb-4">About ShankerDev Campus</h2>
+                    <p class="lead mb-4">A premier institution dedicated to providing top-tier education in Business and Information Management.</p>
+                    <p class="mb-4">Located in the heart of Kathmandu, Putalisadak, we offer state-of-the-art facilities and a curriculum designed to meet industry demands. Our BIM program perfectly blends IT proficiency with management skills, preparing students for the digital economy.</p>
+                    <div class="row mt-4">
+                        <div class="col-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-check-circle me-3 fa-lg" style="color: var(--primary-color);"></i>
+                                <span>Industry-aligned curriculum</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-check-circle me-3 fa-lg" style="color: var(--primary-color);"></i>
+                                <span>Modern infrastructure</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-check-circle me-3 fa-lg" style="color: var(--primary-color);"></i>
+                                <span>Experienced faculty</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-check-circle me-3 fa-lg" style="color: var(--primary-color);"></i>
+                                <span>Career placement support</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-5">
+                <img src="/static/shankerdev.jpeg" 
+                     alt="ShankerDev Campus Building" class="campus-image">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Cards Section -->
+<div class="info-cards-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-4 col-md-6 mb-5">
+                <div class="info-card">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h4 class="mb-4">Upcoming Events</h4>
+                    <div class="mt-3">
+                        {% if events %}
+                            {% for event in events %}
+                            <div class="data-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ event.title }}</h6>
+                                        <small class="text-muted">{{ event.description|truncatewords:10 }}</small>
+                                    </div>
+                                    <span class="badge-custom">{{ event.date|date:"M d" }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="data-card">
+                                <p class="text-muted mb-0">No upcoming events at the moment.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-5">
+                <div class="info-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h4 class="mb-4">Admission Open</h4>
+                    <div class="mt-3">
+                    {% for course in courses %}
+                        <div class="data-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ course.name }}</h6>
+                                    <small class="text-muted">Available for admission</small>
+                                </div>
+                                <span class="badge-custom">{{ course.available_seats }} Seats</span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="data-card">
+                            <p class="text-muted mb-0">Contact admission office for course details.</p>
+                        </div>
+                    {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-5">
+                <div class="info-card">
+                    <i class="fas fa-users"></i>
+                    <h4 class="mb-4">Student Distribution</h4>
+                    <div class="mt-3">
+                    {% for stat in semester_counts %}
+                        <div class="data-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">Semester {{ stat.semester }}</h6>
+                                    <small class="text-muted">Currently enrolled</small>
+                                </div>
+                                <span class="badge-custom">{{ stat.count }} Students</span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="data-card">
+                            <p class="text-muted mb-0">Student enrollment data will be available soon.</p>
+                        </div>
+                    {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="features-section">
+    <div class="container">
+        <h2 class="section-title text-white">Why Choose ShankerDev Campus?</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <i class="fas fa-award"></i>
+                    <h4 class="mb-3">Academic Excellence</h4>
+                    <p>A legacy of producing top-tier graduates in management and technology with industry-relevant skills and knowledge.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <h4 class="mb-3">Experienced Faculty</h4>
+                    <p>Learn from seasoned professionals and academicians with real-world industry experience and expertise.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h4 class="mb-3">Prime Location</h4>
+                    <p>Located in the heart of Kathmandu, Putalisadak, easily accessible with modern facilities and infrastructure.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Course Structure Section -->
+<div class="course-structure">
+    <div class="container">
+        <h2 class="section-title">BIM Course Structure</h2>
+        <div class="row">
+            {% for semester, subjects in bim_subjects.items %}
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="course-card">
+                    <div class="card-header text-center">
+                        <i class="fas fa-book me-2"></i>Semester {{ semester }}
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        {% for subject in subjects %}
+                        <li class="list-group-item">
+                            <i class="fas fa-chevron-right me-2" style="color: var(--primary-color);"></i>{{ subject }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Fee Structure Section -->
+<div class="container my-5 py-5">
+    <h2 class="section-title">Fee Structure (BIM)</h2>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white;">
+                        <tr>
+                            <th class="py-3">Batch (Year)</th>
+                            <th class="py-3">Total Fee (NPR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="py-3"><strong>2079</strong></td>
+                            <td class="py-3"><strong>Rs. 450,000</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="py-3"><strong>2080</strong></td>
+                            <td class="py-3"><strong>Rs. 475,000</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="py-3"><strong>2081</strong></td>
+                            <td class="py-3"><strong>Rs. 500,000</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="py-3"><strong>2082</strong></td>
+                            <td class="py-3"><strong>Rs. 525,000</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="cta-section">
+    <div class="container">
+        <h2 class="mb-4">Ready to Start Your Journey?</h2>
+        <p class="lead mb-4">Join ShankerDev Campus and become part of our academic excellence tradition.</p>
+        <a href="{% url 'login_selection' %}" class="btn-cta">
+            <i class="fas fa-rocket"></i> Get Started Today
+        </a>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/home-enhancements.css' %}">
+<script src="{% static 'js/home-enhancements.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,426 @@
+{% extends 'base.html' %}
+{% block title %}Campus Events - ShankerDev Campus{% endblock %}
+
+{% block content %}
+<style>
+.events-dashboard {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.events-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+}
+
+.event-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+    border-left: 4px solid transparent;
+}
+
+.event-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.event-card.today {
+    border-left-color: #dc3545;
+}
+
+.event-card.this-week {
+    border-left-color: #ffc107;
+}
+
+.event-card.upcoming {
+    border-left-color: #198754;
+}
+
+.event-date-badge {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 1rem;
+    text-align: center;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+
+.event-date-badge.today {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+.event-date-badge.this-week {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    color: #212529;
+}
+
+.event-meta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.event-type-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.type-academic {
+    background: #0d6efd;
+    color: white;
+}
+
+.type-cultural {
+    background: #198754;
+    color: white;
+}
+
+.type-sports {
+    background: #ffc107;
+    color: #212529;
+}
+
+.type-general {
+    background: #6c757d;
+    color: white;
+}
+
+.filter-section {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.no-events {
+    background: white;
+    border-radius: 20px;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.stats-section {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.stat-item {
+    text-align: center;
+    padding: 1rem;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.event-countdown {
+    background: rgba(13, 110, 253, 0.1);
+    border-radius: 8px;
+    padding: 0.5rem;
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.calendar-view {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+</style>
+
+<div class="events-dashboard">
+    <div class="container">
+        <!-- Header -->
+        <div class="events-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2"><i class="fas fa-calendar-plus me-3"></i>Campus Events</h2>
+                    <p class="mb-0 opacity-75">Stay updated with upcoming campus activities and events</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% if events %}
+        <!-- Statistics -->
+        <div class="stats-section">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-primary">{{ events.count }}</div>
+                        <div class="text-muted">Total Events</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-danger" id="todayCount">0</div>
+                        <div class="text-muted">Today</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-warning" id="weekCount">0</div>
+                        <div class="text-muted">This Week</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number text-success" id="upcomingCount">0</div>
+                        <div class="text-muted">Upcoming</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h6><i class="fas fa-filter me-2"></i>Filter Events</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    <select class="form-control" id="timeFilter">
+                        <option value="">All Events</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-control" id="typeFilter">
+                        <option value="">All Types</option>
+                        <option value="academic">Academic</option>
+                        <option value="cultural">Cultural</option>
+                        <option value="sports">Sports</option>
+                        <option value="general">General</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-search me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Grid -->
+        <div class="row" id="eventsGrid">
+            {% for event in events %}
+            <div class="col-lg-6 col-md-12 mb-4 event-item" 
+                 data-date="{{ event.date|date:'Y-m-d' }}" 
+                 data-type="{{ event.type|default:'general'|lower }}">
+                <div class="card event-card">
+                    <div class="card-body p-4">
+                        <!-- Date Badge -->
+                        <div class="event-date-badge" id="dateBadge-{{ event.id }}">
+                            <div class="h5 mb-1">{{ event.date|date:"d" }}</div>
+                            <div class="small">{{ event.date|date:"M Y" }}</div>
+                            <div class="small opacity-75">{{ event.date|date:"l" }}</div>
+                        </div>
+
+                        <!-- Event Content -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="mb-0">{{ event.title }}</h5>
+                            <span class="event-type-badge type-{{ event.type|default:'general'|lower }}">
+                                {{ event.type|default:"General"|title }}
+                            </span>
+                        </div>
+
+                        <p class="text-muted mb-3">{{ event.description|truncatewords:25 }}</p>
+
+                        <!-- Event Meta -->
+                        <div class="event-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>{{ event.date|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-clock"></i>
+                                <span id="timeUntil-{{ event.id }}">{{ event.date|timeuntil }}</span>
+                            </div>
+                            {% if event.location %}
+                            <div class="meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ event.location }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Countdown -->
+                        <div class="event-countdown" id="countdown-{{ event.id }}">
+                            <i class="fas fa-hourglass-half me-1"></i>
+                            <span id="countdownText-{{ event.id }}">Calculating...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- No Events -->
+        <div class="no-events">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted">No Upcoming Events</h4>
+            <p class="text-muted mb-4">There are no scheduled events at the moment. Check back later for updates on campus activities.</p>
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="bg-light rounded p-3">
+                        <h6>Types of events you'll see:</h6>
+                        <ul class="text-start mb-0">
+                            <li>Academic seminars and workshops</li>
+                            <li>Cultural programs and festivals</li>
+                            <li>Sports competitions</li>
+                            <li>Campus announcements</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    categorizeEvents();
+    calculateStats();
+    initializeCountdowns();
+});
+
+function categorizeEvents() {
+    const today = new Date();
+    const oneWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    document.querySelectorAll('.event-item').forEach(item => {
+        const eventDate = new Date(item.dataset.date);
+        const card = item.querySelector('.event-card');
+        const dateBadge = item.querySelector('.event-date-badge');
+        
+        if (eventDate.toDateString() === today.toDateString()) {
+            card.classList.add('today');
+            dateBadge.classList.add('today');
+        } else if (eventDate <= oneWeek) {
+            card.classList.add('this-week');
+            dateBadge.classList.add('this-week');
+        } else {
+            card.classList.add('upcoming');
+        }
+    });
+}
+
+function calculateStats() {
+    const todayCount = document.querySelectorAll('.event-card.today').length;
+    const weekCount = document.querySelectorAll('.event-card.this-week').length;
+    const upcomingCount = document.querySelectorAll('.event-card.upcoming').length;
+    
+    document.getElementById('todayCount').textContent = todayCount;
+    document.getElementById('weekCount').textContent = weekCount;
+    document.getElementById('upcomingCount').textContent = upcomingCount;
+}
+
+function initializeCountdowns() {
+    {% for event in events %}
+    updateCountdown({{ event.id }}, '{{ event.date|date:"Y-m-d H:i:s" }}');
+    {% endfor %}
+}
+
+function updateCountdown(eventId, eventDateTime) {
+    const eventDate = new Date(eventDateTime);
+    const countdownElement = document.getElementById(`countdownText-${eventId}`);
+    
+    function update() {
+        const now = new Date();
+        const diff = eventDate - now;
+        
+        if (diff <= 0) {
+            countdownElement.textContent = 'Event has started or passed';
+            return;
+        }
+        
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        
+        if (days > 0) {
+            countdownElement.textContent = `${days} days, ${hours} hours left`;
+        } else if (hours > 0) {
+            countdownElement.textContent = `${hours} hours, ${minutes} minutes left`;
+        } else {
+            countdownElement.textContent = `${minutes} minutes left`;
+        }
+    }
+    
+    update();
+    setInterval(update, 60000); // Update every minute
+}
+
+function applyFilters() {
+    const timeFilter = document.getElementById('timeFilter').value;
+    const typeFilter = document.getElementById('typeFilter').value;
+    const items = document.querySelectorAll('.event-item');
+    
+    const today = new Date();
+    const oneWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const oneMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+    
+    items.forEach(item => {
+        let showItem = true;
+        const eventDate = new Date(item.dataset.date);
+        
+        // Time filter
+        if (timeFilter) {
+            if (timeFilter === 'today' && eventDate.toDateString() !== today.toDateString()) {
+                showItem = false;
+            } else if (timeFilter === 'week' && eventDate > oneWeek) {
+                showItem = false;
+            } else if (timeFilter === 'month' && eventDate > oneMonth) {
+                showItem = false;
+            }
+        }
+        
+        // Type filter
+        if (typeFilter && item.dataset.type !== typeFilter) {
+            showItem = false;
+        }
+        
+        item.style.display = showItem ? 'block' : 'none';
+    });
+}
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teacher Dashboard - ShankerDev Campus{% endblock %}
+
+{% block content %}
+<style>
+.teacher-dashboard {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.dashboard-header {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(25, 135, 84, 0.2);
+}
+
+.teacher-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    border: none;
+    height: 100%;
+}
+
+.teacher-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.teacher-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.icon-primary { background: rgba(13, 110, 253, 0.1); color: #0d6efd; }
+.icon-success { background: rgba(25, 135, 84, 0.1); color: #198754; }
+.icon-warning { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
+
+.btn-modern {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.assignments-section {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.assignments-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 1.5rem;
+}
+
+.table-modern {
+    margin: 0;
+}
+
+.table-modern th {
+    border: none;
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+    padding: 1rem;
+}
+
+.table-modern td {
+    border: none;
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.notifications-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.quick-stats {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.stat-item {
+    text-align: center;
+    padding: 1rem;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+</style>
+
+<div class="teacher-dashboard">
+    <div class="container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2"><i class="fas fa-chalkboard-teacher me-3"></i>Teacher Dashboard</h2>
+                    <p class="mb-0 opacity-75">Welcome back, {{ user.first_name|default:user.username }} - Manage your classes efficiently</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex align-items-center justify-content-end">
+                        <i class="fas fa-clock me-2"></i>
+                        <span id="current-time"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <div class="stat-number text-primary">{{ subjects.count }}</div>
+                        <div class="text-muted">Subjects Teaching</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <div class="stat-number text-success">{{ assignments.count }}</div>
+                        <div class="text-muted">Active Assignments</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <div class="stat-number text-warning">{{ notifications.count }}</div>
+                        <div class="text-muted">Recent Updates</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card teacher-card">
+                    <div class="teacher-icon icon-primary mx-auto">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Student Attendance</h5>
+                    <p class="text-muted text-center mb-4">Mark daily attendance for your classes and track student participation</p>
+                    <a href="{% url 'mark_attendance' %}" class="btn btn-primary btn-modern w-100">
+                        <i class="fas fa-clipboard-check me-2"></i>Mark Attendance
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card teacher-card">
+                    <div class="teacher-icon icon-success mx-auto">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Assignment Management</h5>
+                    <p class="text-muted text-center mb-4">Create, assign, and manage student assignments and projects</p>
+                    <a href="{% url 'add_assignment' %}" class="btn btn-success btn-modern w-100">
+                        <i class="fas fa-plus me-2"></i>Add Assignment
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card teacher-card">
+                    <div class="teacher-icon icon-warning mx-auto">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h5 class="text-center mb-3">My Attendance</h5>
+                    <p class="text-muted text-center mb-4">Record your daily check-in and manage your attendance record</p>
+                    <a href="{% url 'mark_teacher_attendance' %}" class="btn btn-warning btn-modern w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Check In/Out
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Active Assignments -->
+            <div class="col-lg-8 mb-4">
+                <div class="assignments-section">
+                    <div class="assignments-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-clipboard-list me-2"></i>Active Assignments</h5>
+                            <span class="badge bg-light text-primary">{{ assignments.count }} Total</span>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        {% if assignments %}
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-file-alt me-2"></i>Assignment</th>
+                                    <th><i class="fas fa-book me-2"></i>Subject</th>
+                                    <th><i class="fas fa-users me-2"></i>Submissions</th>
+                                    <th><i class="fas fa-calendar me-2"></i>Due Date</th>
+                                    <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for a in assignments %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">{{ a.title }}</div>
+                                        <small class="text-muted">{{ a.description|truncatewords:8 }}</small>
+                                    </td>
+                                    <td><span class="badge bg-secondary rounded-pill">{{ a.subject.name }}</span></td>
+                                    <td>
+                                        <span class="badge bg-primary rounded-pill">{{ a.submission_count }}</span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ a.due_date|date:"M d, Y" }}</small>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'view_submissions' a.id %}" class="btn btn-sm btn-info btn-modern">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <div class="p-5 text-center">
+                            <i class="fas fa-clipboard fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Active Assignments</h5>
+                            <p class="text-muted">Create your first assignment to get started</p>
+                            <a href="{% url 'add_assignment' %}" class="btn btn-success btn-modern">
+                                <i class="fas fa-plus me-2"></i>Create Assignment
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Notifications -->
+            <div class="col-lg-4 mb-4">
+                <div class="notifications-card">
+                    <div class="p-3 bg-light">
+                        <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Recent Updates</h5>
+                    </div>
+                    <div class="p-3">
+                        {% if notifications %}
+                        {% for note in notifications|slice:":5" %}
+                        <div class="border-bottom pb-2 mb-2">
+                            <small class="text-muted">{{ note.created_at|timesince }} ago</small>
+                            <p class="mb-0 small">{{ note.message|truncatewords:15 }}</p>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-bell-slash fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No recent notifications</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Real-time clock
+function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', { 
+        hour12: true, 
+        hour: '2-digit', 
+        minute: '2-digit' 
+    });
+    document.getElementById('current-time').textContent = timeString;
+}
+
+updateTime();
+setInterval(updateTime, 1000);
+
+// Add smooth animations
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.teacher-card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.classList.add('animate__animated', 'animate__fadeInUp');
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+{% endblock %}

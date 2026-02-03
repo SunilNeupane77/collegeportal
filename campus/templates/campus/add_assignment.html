@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+{% block title %}Add Assignment - ShankerDev Campus{% endblock %}
+{% block content %}
+<style>
+.assignment-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(25, 135, 84, 0.15);
+    border: 1px solid rgba(25, 135, 84, 0.2);
+    overflow: hidden;
+}
+
+.assignment-header {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    padding: 2rem;
+    text-align: center;
+    color: white;
+}
+
+.form-control-modern {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control-modern:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+    background: white;
+}
+
+.btn-assignment {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
+}
+
+.btn-assignment:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(25, 135, 84, 0.4);
+}
+
+.form-section {
+    background: rgba(25, 135, 84, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-title {
+    color: #198754;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.file-upload-area {
+    border: 2px dashed #198754;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    background: rgba(25, 135, 84, 0.05);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.file-upload-area:hover {
+    background: rgba(25, 135, 84, 0.1);
+}
+
+.assignment-preview {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    border: 2px solid #e9ecef;
+}
+
+.char-counter {
+    font-size: 0.875rem;
+    color: #6c757d;
+    text-align: right;
+}
+
+.char-counter.warning { color: #ffc107; }
+.char-counter.danger { color: #dc3545; }
+
+.priority-selector {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.priority-option {
+    flex: 1;
+    padding: 8px 12px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.priority-option.low { border-color: #28a745; }
+.priority-option.medium { border-color: #ffc107; }
+.priority-option.high { border-color: #dc3545; }
+
+.priority-option.selected.low { background: #28a745; color: white; }
+.priority-option.selected.medium { background: #ffc107; color: #212529; }
+.priority-option.selected.high { background: #dc3545; color: white; }
+</style>
+
+<div class="container" style="margin-top: 2rem;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card assignment-card border-0">
+                <div class="assignment-header">
+                    <i class="fas fa-tasks mb-3" style="font-size: 3rem;"></i>
+                    <h2 class="mb-2">Create New Assignment</h2>
+                    <p class="mb-0 opacity-75">Design engaging assignments for your students</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" id="assignmentForm">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <i class="fas fa-info-circle"></i>
+                                Assignment Details
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-heading me-2"></i>Assignment Title
+                                    </label>
+                                    {{ form.title }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-book me-2"></i>Subject
+                                    </label>
+                                    {{ form.subject }}
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-layer-group me-2"></i>Semester
+                                    </label>
+                                    {{ form.semester }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-calendar-alt me-2"></i>Due Date
+                                    </label>
+                                    {{ form.due_date }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-star me-2"></i>Max Points
+                                    </label>
+                                    {{ form.max_points }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <i class="fas fa-align-left"></i>
+                                Assignment Description
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-file-alt me-2"></i>Instructions & Requirements
+                                </label>
+                                {{ form.description }}
+                                <div class="char-counter" id="charCounter">0 / 1000 characters</div>
+                                <div class="form-text text-muted mt-2">
+                                    <i class="fas fa-lightbulb me-1"></i>Provide clear instructions, requirements, and grading criteria
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File Upload -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <i class="fas fa-paperclip"></i>
+                                Assignment Materials
+                            </div>
+                            
+                            <div class="file-upload-area" onclick="document.getElementById('id_file').click()">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-success mb-3"></i>
+                                <h5>Upload Assignment Files</h5>
+                                <p class="text-muted mb-3">Click to browse or drag and drop files here</p>
+                                {{ form.file }}
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>Supported: PDF, DOC, DOCX, Images (Max 10MB)
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Assignment Preview -->
+                        <div class="assignment-preview" id="assignmentPreview" style="display: none;">
+                            <h6><i class="fas fa-eye me-2"></i>Assignment Preview</h6>
+                            <div id="previewContent"></div>
+                        </div>
+
+                        <div class="alert alert-info border-0 rounded-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> Students will receive a notification about this assignment. 
+                            Make sure all details are accurate before submitting.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-assignment text-white btn-lg">
+                                <i class="fas fa-plus me-2"></i>Create Assignment
+                            </button>
+                            <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Style form fields
+    const formFields = document.querySelectorAll('input, select, textarea');
+    formFields.forEach(field => {
+        if (field.type !== 'file' && field.type !== 'hidden') {
+            field.classList.add('form-control', 'form-control-modern');
+        }
+    });
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    const dueDateField = document.getElementById('id_due_date');
+    if (dueDateField) {
+        dueDateField.setAttribute('min', today);
+    }
+    
+    // Add placeholders
+    document.getElementById('id_title').placeholder = 'Enter assignment title...';
+    document.getElementById('id_description').placeholder = 'Provide detailed instructions, requirements, and grading criteria...';
+    document.getElementById('id_max_points').placeholder = '100';
+    
+    // Character counter for description
+    const descField = document.getElementById('id_description');
+    const charCounter = document.getElementById('charCounter');
+    const maxLength = 1000;
+    
+    descField.addEventListener('input', function() {
+        const length = this.value.length;
+        charCounter.textContent = `${length} / ${maxLength} characters`;
+        
+        if (length > maxLength * 0.9) {
+            charCounter.className = 'char-counter danger';
+        } else if (length > maxLength * 0.7) {
+            charCounter.className = 'char-counter warning';
+        } else {
+            charCounter.className = 'char-counter';
+        }
+        
+        updatePreview();
+    });
+    
+    // Live preview
+    function updatePreview() {
+        const title = document.getElementById('id_title').value;
+        const subject = document.getElementById('id_subject').value;
+        const semester = document.getElementById('id_semester').value;
+        const dueDate = document.getElementById('id_due_date').value;
+        const description = descField.value;
+        const maxPoints = document.getElementById('id_max_points').value;
+        
+        const preview = document.getElementById('assignmentPreview');
+        const previewContent = document.getElementById('previewContent');
+        
+        if (title || description) {
+            preview.style.display = 'block';
+            previewContent.innerHTML = `
+                <h5 class="text-success">${title || 'Assignment Title'}</h5>
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-book me-1"></i>Subject: ${subject || 'Not selected'}
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-layer-group me-1"></i>Semester: ${semester || 'Not selected'}
+                        </small>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>Due: ${dueDate ? new Date(dueDate).toLocaleDateString() : 'Not set'}
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-star me-1"></i>Points: ${maxPoints || 'Not set'}
+                        </small>
+                    </div>
+                </div>
+                <p class="mb-0">${description || 'Assignment description will appear here...'}</p>
+            `;
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+    
+    // Update preview on field changes
+    document.getElementById('id_title').addEventListener('input', updatePreview);
+    document.getElementById('id_subject').addEventListener('change', updatePreview);
+    document.getElementById('id_semester').addEventListener('change', updatePreview);
+    document.getElementById('id_due_date').addEventListener('change', updatePreview);
+    document.getElementById('id_max_points').addEventListener('input', updatePreview);
+    
+    // File upload styling
+    const fileInput = document.getElementById('id_file');
+    fileInput.style.display = 'none';
+    
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            const fileName = this.files[0].name;
+            document.querySelector('.file-upload-area h5').textContent = `Selected: ${fileName}`;
+        }
+    });
+    
+    // Form validation
+    document.getElementById('assignmentForm').addEventListener('submit', function(e) {
+        const title = document.getElementById('id_title').value.trim();
+        const subject = document.getElementById('id_subject').value;
+        const semester = document.getElementById('id_semester').value;
+        const dueDate = document.getElementById('id_due_date').value;
+        const description = descField.value.trim();
+        
+        if (!title) {
+            e.preventDefault();
+            alert('Please enter an assignment title');
+            document.getElementById('id_title').focus();
+            return;
+        }
+        
+        if (!subject) {
+            e.preventDefault();
+            alert('Please select a subject');
+            document.getElementById('id_subject').focus();
+            return;
+        }
+        
+        if (!semester) {
+            e.preventDefault();
+            alert('Please select a semester');
+            document.getElementById('id_semester').focus();
+            return;
+        }
+        
+        if (!dueDate) {
+            e.preventDefault();
+            alert('Please set a due date');
+            document.getElementById('id_due_date').focus();
+            return;
+        }
+        
+        if (!description) {
+            e.preventDefault();
+            alert('Please provide assignment description');
+            descField.focus();
+            return;
+        }
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
